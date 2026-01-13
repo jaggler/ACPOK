@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Users, Target, Heart, Shield, X, Handshake } from 'lucide-react';
 
 import protusImg from '../assets/Protus.jpg';
-import kimathiImg from '../assets/kimathinew.jpg';
+import kimathiImg from '../assets/Kimathinew.jpg';
 import wanjalanewImg from '../assets/wanjalanew.png';
 import backgroundImg from '../assets/pexels-mukula-igavinchi-443985808-15496542.jpg';
 import peternew from '../assets/peternew.png';
