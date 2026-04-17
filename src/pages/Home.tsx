@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Users, Target, Heart, Shield, X, Handshake } from 'lucide-react';
 
 import protusImg from '../assets/Protus.jpg';
-import kimathiImg from '../assets/kimathinew.jpg';
+import kimathiImg from '../assets/Kimathinew.jpg';
 import wanjalanewImg from '../assets/wanjalanew.png';
 import backgroundImg from '../assets/pexels-mukula-igavinchi-443985808-15496542.jpg';
 import peternew from '../assets/peternew.png';
@@ -88,6 +88,150 @@ const FloatingRegistrationBubble: React.FC<FloatingRegistrationBubbleProps> = ({
 };
 // --- END FLOATING REGISTRATION BUBBLE ---
 
+// --- DONATION SECTION COMPONENT ---
+const DonationSection: React.FC = () => {
+    const [amount, setAmount] = useState<string>('');
+    const [phone, setPhone] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<boolean>(false);
+
+    // Auto-hide success toast after 5 seconds
+    useEffect(() => {
+        if (success) {
+            const timer = setTimeout(() => {
+                setSuccess(false);
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [success]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+        setSuccess(false);
+
+        // Basic phone number validation
+        const phoneRegex = /^(?:254|\+254|0)?(7[0-9]{8}|1[0-9]{8})$/;
+        if (!phoneRegex.test(phone)) {
+            setError('Please enter a valid Kenyan phone number (e.g., 0712345678 or 254712345678)');
+            return;
+        }
+
+        if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+            setError('Please enter a valid donation amount');
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            // Assume backend is hosted at the same origin or configured via proxy/Vite env
+            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            await axios.post(`${API_URL}/payments/stkpush`, {
+                amount: Number(amount),
+                phone,
+            });
+            setSuccess(true);
+            setAmount('');
+            setPhone('');
+        } catch (err: any) {
+            setError(err.response?.data?.error || 'Failed to initiate M-Pesa request. Please try again later.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <section className="relative py-16 lg:py-24 bg-acpok-black text-white">
+
+            {/* FLOATING SUCCESS TOAST */}
+            {success && (
+                <div className="fixed bottom-4 right-4 md:bottom-8 md:right-8 z-50 animate-fade-in-up">
+                    <div className="bg-green-600 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center space-x-3 border-l-4 border-green-400">
+                        <CheckCircle2 className="h-6 w-6 text-white" />
+                        <div>
+                            <h4 className="font-bold text-lg">Request Sent!</h4>
+                            <p className="text-sm opacity-90">Please check your phone for the M-Pesa PIN prompt.</p>
+                        </div>
+                        <button onClick={() => setSuccess(false)} className="ml-4 text-white hover:text-gray-200">
+                            <X className="h-5 w-5" />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center mb-10">
+                    <h2 className="text-3xl lg:text-4xl font-heading font-bold text-acpok-yellow mb-4">
+                        Support Our Movement
+                    </h2>
+                    <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+                        Your contribution helps us drive positive change and empower communities across Kenya. Donate easily via M-Pesa.
+                    </p>
+                </div>
+
+                <div className="bg-gray-900 rounded-xl p-8 shadow-2xl border border-gray-800">
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label htmlFor="amount" className="block text-sm font-medium text-gray-300 mb-2">
+                                    Amount (KES) *
+                                </label>
+                                <input
+                                    type="number"
+                                    id="amount"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    placeholder="e.g., 1000"
+                                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-acpok-yellow focus:border-acpok-yellow text-white transition-colors"
+                                    required
+                                    min="1"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-2">
+                                    M-Pesa Phone Number *
+                                </label>
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    placeholder="07XX XXX XXX or 2547XX XXX XXX"
+                                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-acpok-yellow focus:border-acpok-yellow text-white transition-colors"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        {error && (
+                            <div className="p-4 bg-red-900/50 border border-red-500 rounded-lg text-red-200 text-sm">
+                                {error}
+                            </div>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full bg-acpok-yellow text-acpok-black py-4 rounded-lg font-semibold hover:bg-acpok-gold transition-colors duration-200 flex items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                            {loading ? (
+                                <>
+                                    <Loader2 className="h-5 w-5 animate-spin" />
+                                    <span>Waiting for Pin...</span>
+                                </>
+                            ) : (
+                                <span>Donate via M-Pesa</span>
+                            )}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    );
+};
+// --- END DONATION SECTION COMPONENT ---
 
 const Home: React.FC = () => {
     
@@ -277,6 +421,9 @@ const Home: React.FC = () => {
                     </div>
                 </div>
             </section>
+
+            {/* Donation Section */}
+            <DonationSection />
 
             {/* Call to Action Section */}
             <section className="py-16 lg:py-24 bg-acpok-black text-white">
